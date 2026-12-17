@@ -57,7 +57,7 @@ Captured from the real site except where marked unverified.
 - `/list_classifier/<Name>/` is flat, paginated and unranked (no likes, no genre/year filter): useless for discovery.
 - List search: `searchtype=s` (verified 2026-10-22 by reading `RYMsearch.types` on the search page; `l` =
   releases, `a` artists, `z` songs, `b` labels, `h` genres, `u` users). A saved `l` setting is migrated to `s`.
-- **NO requests to rateyourmusic.com from the agent** (T3 browser, Playwright, WebFetch, curl, anything): it shares
+- The agent makes no requests to rateyourmusic.com (T3 browser, Playwright, WebFetch, curl, anything), because it shares
   Alonso's IP and the firewall blocked it (2026-10-22, 13 fetches in ~10 s → "IP blocked"). Alonso asked for this
   explicitly on 2026-10-26: not even "a single one to verify". Anything that needs live checking is done by Alonso, who
   sends a screenshot or saved HTML; the agent works with fixtures in `test/fixtures/`.
