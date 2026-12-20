@@ -536,4 +536,21 @@ assert.equal(api.chartPathForPage("/charts/top/album/all-time/", 2), "/charts/to
   assert.equal(api.withoutSpotifyPlayParam("?si=abc&rym_play=1"), "?si=abc");
 }
 
+// RYMsearch Shortcut: DuckDuckGo results -> first release (1.7.2)
+{
+  assert.equal(api.hasRymOpenParam("?q=site%3Arateyourmusic.com%2Frelease+a&rym_open=1&ia=web"), true);
+  assert.equal(api.hasRymOpenParam("?q=rym_open"), false);
+  assert.equal(api.hasRymOpenParam("?rym_open=10"), false);
+  const R = "https://rateyourmusic.com/release/single/jonah-paz/speeding/";
+  assert.equal(api.releaseUrlFromResult(R), R);
+  assert.equal(api.releaseUrlFromResult("https://rateyourmusic.com/release/single/jonah-paz/speeding"), R);
+  assert.equal(api.releaseUrlFromResult(R + "reviews/1/"), R);
+  assert.equal(api.releaseUrlFromResult("https://www.rateyourmusic.com/release/single/jonah-paz/speeding/?x=1"), R);
+  assert.equal(api.releaseUrlFromResult("https://rateyourmusic.com/release/single/jonah-paz/"), null);
+  assert.equal(api.releaseUrlFromResult("https://rateyourmusic.com/artist/jonah-paz"), null);
+  assert.equal(api.releaseUrlFromResult("https://evil.com/release/single/a/b/"), null);
+  assert.equal(api.releaseUrlFromResult("javascript:alert(1)"), null);
+  assert.equal(api.releaseUrlFromResult(""), null);
+}
+
 console.log("all tests passed");

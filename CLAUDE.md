@@ -159,6 +159,13 @@ Captured from the real site except where marked unverified.
   The script logs `[RYM Toolkit] Spotify: …` to the console and strips `rym_play` after playing.
 - Smoke test: `/spotify/...` fixtures stand in for Spotify on localhost.
 
+## RYMsearch via DuckDuckGo (1.7.2)
+
+- The Shortcut opens `duckduckgo.com/?q=…&rym_open=1` and `openFirstRelease` goes to the first release result.
+- Verified 2026-12-20: `curl` no longer resolves it (Google's `btnI` returns 200 "enablejs", `html.duckduckgo.com`
+  returns 202 with a bot check). In Chrome, DuckDuckGo keeps `rym_open=1` and results are
+  `article[data-testid="result"] a[data-testid="result-title-a"]` with the direct RYM href.
+
 ## Roadmap 1.2 (agreed, not started)
 
 Saved presets · basket that persists across records · exclusion with Shift+click (`-slug`) · keyboard shortcuts ·

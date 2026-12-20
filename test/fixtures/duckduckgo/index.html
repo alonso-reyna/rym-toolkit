@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>duckduckgo results</title></head><body>
+<a href="https://rateyourmusic.com/release/album/decoy/decoy/">outside the results</a>
+<main id="main"></main>
+<script>
+// Results render late. The first one is not a release; the second is a release subpage.
+setTimeout(() => {
+  document.getElementById("main").innerHTML = ["artist/ecco2k", "release/album/ecco2k/e/reviews/1/", "release/album/other/other/"]
+    .map(p => `<article data-testid="result"><a data-testid="result-title-a" href="https://rateyourmusic.com/${p}">${p}</a></article>`).join("");
+}, 800);
+</script>
+<script src="/stub.js"></script><script src="/script.js"></script>
+</body></html>

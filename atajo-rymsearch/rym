@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Opens on RYM the album currently playing in Spotify (desktop app, macOS).
-# Usage: rym                -> opens the release page directly (first result)
+# Usage: rym                -> opens the release page (first DuckDuckGo result, via the RYM Toolkit userscript)
 #        rym search         -> opens RYM's own search
 
 info=$(osascript <<'EOF'
@@ -28,20 +28,10 @@ if [[ "$1" == "search" ]]; then
   url="https://rateyourmusic.com/search?searchtype=l&searchterm=$(enc "$artist $album_clean")"
 else
   q="site:rateyourmusic.com/release $artist $album_clean"
-  # Google's "I'm feeling lucky" (btnI) answers with a 302 to google.com/url?q=<first result>.
-  # Resolve it here and open RYM directly. DuckDuckGo's "\" stopped redirecting (2026-11-23):
-  # it now sends you back to its own results page, which is only kept as the fallback.
-  ua="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-  loc=$(curl -s -m 5 -A "$ua" -o /dev/null -w '%{redirect_url}' "https://www.google.com/search?btnI=1&q=$(enc "$q")")
-  url=$(python3 -c '
-import sys, urllib.parse as u
-p = u.urlparse(sys.argv[1])
-t = u.parse_qs(p.query).get("q", [""])[0] if p.netloc.endswith("google.com") else sys.argv[1]
-s = u.urlparse(t).path.strip("/").split("/")
-# The first result can be a subpage (/reviews/1/, /credits/...): keep /release/<type>/<artist>/<title>/
-ok = t.startswith("https://rateyourmusic.com/release/") and len(s) >= 4
-print("https://rateyourmusic.com/" + "/".join(s[:4]) + "/" if ok else "")' "$loc")
-  [[ -z "$url" ]] && url="https://duckduckgo.com/?q=$(enc "$q")"
+  # rym_open=1 makes the RYM Toolkit userscript open the first release from the results page in Chrome.
+  # Resolving it here with curl no longer works (2026-12-20): Google answers with a page that needs
+  # JavaScript and DuckDuckGo with a bot check.
+  url="https://duckduckgo.com/?q=$(enc "$q")&rym_open=1"
 fi
 
 # "RYM Abrir.app" does the opening so permissions do not depend on whichever app is in front
