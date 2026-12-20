@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RYM Chart Picker+
 // @namespace    https://github.com/alonso-reyna/rym-chart-picker-plus
-// @version      1.7.3
+// @version      1.7.4
 // @homepageURL  https://github.com/alonso-reyna/rym-toolkit
 // @supportURL   https://github.com/alonso-reyna/rym-toolkit/issues
 // @updateURL    https://raw.githubusercontent.com/alonso-reyna/rym-toolkit/main/rym-toolkit.user.js
@@ -29,11 +29,11 @@
 // @grant        GM_setValue
 // @grant        GM_addValueChangeListener
 // @noframes
-// @run-at       document-idle
+// @run-at       document-start
 // @license      MIT
 // ==/UserScript==
 
-(function () {
+(function rymToolkit() {
   "use strict";
 
   // Same key as the original script so existing settings carry over.
@@ -1556,6 +1556,47 @@ se|Northern Sami|Davvisámegiella|
   const SPOTIFY_BASE = isLocalFixture ? `${location.origin}/spotify` : "https://open.spotify.com";
   const isSpotify = location.hostname === "open.spotify.com" || (isLocalFixture && location.pathname.startsWith("/spotify/"));
 
+  // ---------------------------------------------------------------------------
+  // DuckDuckGo results -> first RYM release or film (DuckDuckGo pages return here)
+  // ---------------------------------------------------------------------------
+
+  // Test-only branch: localhost /duckduckgo/ stands in for duckduckgo.com and stays on localhost.
+  const isDuckDuckGo = location.hostname === "duckduckgo.com" || (isLocalFixture && location.pathname.startsWith("/duckduckgo/"));
+  if (isDuckDuckGo) {
+    if (hasRymOpenParam(location.search)) openFirstRymResult();
+    return;
+  }
+
+  function openFirstRymResult() {
+    const startedAt = Date.now();
+    // Cover the results until the jump: a dark screen with a short note (no <body> yet at document-start).
+    const cover = document.createElement("style");
+    cover.textContent = 'html{background:#1c1c1c!important}body{visibility:hidden!important}'
+      + 'html::before{content:"Opening on RYM\\2026";position:fixed;inset:0;display:flex;align-items:center;'
+      + 'justify-content:center;color:#aaa;font:16px -apple-system,system-ui,sans-serif;z-index:2147483647}';
+    document.documentElement.appendChild(cover);
+    const tick = () => {
+      // Results load after the page (markup checked 2026-12-20). No RYM page within 10 s: leave the results on screen.
+      const url = Array.from(document.querySelectorAll('article[data-testid="result"] a[data-testid="result-title-a"]'))
+        .map(a => rymUrlFromResult(a.href)).find(Boolean);
+      if (!url && Date.now() - startedAt < 10000) return;
+      clearInterval(timer);
+      console.info("[RYM Toolkit] DuckDuckGo:", url || "no RYM release or film in the results");
+      // replace(): Back must not return here and jump again.
+      if (!url) cover.remove();
+      else location.replace(isLocalFixture ? url.replace("https://rateyourmusic.com", location.origin) : url);
+    };
+    const timer = setInterval(tick, 100);
+    tick();
+  }
+
+  // @run-at document-start lets DuckDuckGo be covered before it paints; everything else waits for the DOM,
+  // as it did with document-idle. The whole script runs again then (the pure part is cheap).
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", rymToolkit, { once: true });
+    return;
+  }
+
   if (isSpotify) {
     runSpotifyAutoplay();
     return;
@@ -1636,33 +1677,6 @@ se|Northern Sami|Davvisámegiella|
       finish("not an album, track or search page");
     };
     const timer = setInterval(tick, 300);
-    tick();
-  }
-
-  // ---------------------------------------------------------------------------
-  // DuckDuckGo results -> first RYM release or film (DuckDuckGo pages return here)
-  // ---------------------------------------------------------------------------
-
-  // Test-only branch: localhost /duckduckgo/ stands in for duckduckgo.com and stays on localhost.
-  const isDuckDuckGo = location.hostname === "duckduckgo.com" || (isLocalFixture && location.pathname.startsWith("/duckduckgo/"));
-  if (isDuckDuckGo) {
-    if (hasRymOpenParam(location.search)) openFirstRymResult();
-    return;
-  }
-
-  function openFirstRymResult() {
-    const startedAt = Date.now();
-    const tick = () => {
-      // Results load after the page (markup checked 2026-12-20). No RYM page within 10 s: leave the results on screen.
-      const url = Array.from(document.querySelectorAll('article[data-testid="result"] a[data-testid="result-title-a"]'))
-        .map(a => rymUrlFromResult(a.href)).find(Boolean);
-      if (!url && Date.now() - startedAt < 10000) return;
-      clearInterval(timer);
-      console.info("[RYM Toolkit] DuckDuckGo:", url || "no RYM release or film in the results");
-      // replace(): Back must not return here and jump again.
-      if (url) location.replace(isLocalFixture ? url.replace("https://rateyourmusic.com", location.origin) : url);
-    };
-    const timer = setInterval(tick, 100);
     tick();
   }
 

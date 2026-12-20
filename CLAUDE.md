@@ -165,6 +165,9 @@ Captured from the real site except where marked unverified.
 - The Shortcut opens `duckduckgo.com/?q=…&rym_open=1` and `openFirstRymResult` goes to the first release or film.
 - 1.7.3: the Letterboxd → RYM button uses the same flag. RYM → Letterboxd keeps DuckDuckGo's `\`, which does redirect
   (checked in Chrome 2026-12-20).
+- 1.7.4 (asked by Alonso): `@run-at document-start`, so a dark "Opening on RYM…" screen covers DuckDuckGo before it
+  paints (the ~2 s until results load can't be skipped). On every other page `rymToolkit` re-runs itself on
+  `DOMContentLoaded`, same as the old document-idle. The DuckDuckGo fixture loads the script in `<head>` to match.
 - Verified 2026-12-20: `curl` no longer resolves it (Google's `btnI` returns 200 "enablejs", `html.duckduckgo.com`
   returns 202 with a bot check). In Chrome, DuckDuckGo keeps `rym_open=1` and results are
   `article[data-testid="result"] a[data-testid="result-title-a"]` with the direct RYM href.
