@@ -428,6 +428,8 @@ assert.equal(api.parseReleaseListsSection(page2(...filler(60), noisy)), null);
 {
   assert.equal(api.buildDuckyUrl("letterboxd.com/film", "Monster House", 2006),
     "https://duckduckgo.com/?q=" + encodeURIComponent("\\site:letterboxd.com/film Monster House 2006"));
+  assert.equal(api.buildDuckyUrl("rateyourmusic.com/film", "Lilo & Stitch", 2002),
+    "https://duckduckgo.com/?q=" + encodeURIComponent("site:rateyourmusic.com/film Lilo & Stitch 2002") + "&rym_open=1");
   assert.equal(api.buildDuckyUrl("rateyourmusic.com/film", "Lilo & Stitch", null, false),
     "https://duckduckgo.com/?q=" + encodeURIComponent("site:rateyourmusic.com/film Lilo & Stitch"));
   assert.deepEqual(api.parseLetterboxdOgTitle("Monster House (2006)"), { title: "Monster House", year: 2006 });
@@ -542,15 +544,20 @@ assert.equal(api.chartPathForPage("/charts/top/album/all-time/", 2), "/charts/to
   assert.equal(api.hasRymOpenParam("?q=rym_open"), false);
   assert.equal(api.hasRymOpenParam("?rym_open=10"), false);
   const R = "https://rateyourmusic.com/release/single/jonah-paz/speeding/";
-  assert.equal(api.releaseUrlFromResult(R), R);
-  assert.equal(api.releaseUrlFromResult("https://rateyourmusic.com/release/single/jonah-paz/speeding"), R);
-  assert.equal(api.releaseUrlFromResult(R + "reviews/1/"), R);
-  assert.equal(api.releaseUrlFromResult("https://www.rateyourmusic.com/release/single/jonah-paz/speeding/?x=1"), R);
-  assert.equal(api.releaseUrlFromResult("https://rateyourmusic.com/release/single/jonah-paz/"), null);
-  assert.equal(api.releaseUrlFromResult("https://rateyourmusic.com/artist/jonah-paz"), null);
-  assert.equal(api.releaseUrlFromResult("https://evil.com/release/single/a/b/"), null);
-  assert.equal(api.releaseUrlFromResult("javascript:alert(1)"), null);
-  assert.equal(api.releaseUrlFromResult(""), null);
+  assert.equal(api.rymUrlFromResult(R), R);
+  assert.equal(api.rymUrlFromResult("https://rateyourmusic.com/release/single/jonah-paz/speeding"), R);
+  assert.equal(api.rymUrlFromResult(R + "reviews/1/"), R);
+  assert.equal(api.rymUrlFromResult("https://www.rateyourmusic.com/release/single/jonah-paz/speeding/?x=1"), R);
+  assert.equal(api.rymUrlFromResult("https://rateyourmusic.com/release/single/jonah-paz/"), null);
+  assert.equal(api.rymUrlFromResult("https://rateyourmusic.com/artist/jonah-paz"), null);
+  assert.equal(api.rymUrlFromResult("https://evil.com/release/single/a/b/"), null);
+  assert.equal(api.rymUrlFromResult("javascript:alert(1)"), null);
+  assert.equal(api.rymUrlFromResult(""), null);
+  const F = "https://rateyourmusic.com/film/monster-house/";
+  assert.equal(api.rymUrlFromResult(F), F);
+  assert.equal(api.rymUrlFromResult(F + "reviews/1/"), F);
+  assert.equal(api.rymUrlFromResult("https://rateyourmusic.com/film/"), null);
+  assert.equal(api.rymUrlFromResult("https://rateyourmusic.com/films/gil-kenan"), null);
 }
 
 console.log("all tests passed");

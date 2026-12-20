@@ -81,7 +81,8 @@ Captured from the real site except where marked unverified.
 - Film compatibles: `/find_similar_users?user=<u>&scope=film`, same markup as music.
 - Letterboxd: `og:title` "Monster House (2006)", `og:url` `/film/monster-house/`.
 - New conventions (1.4): keys `rym_chart_picker_compat_film_v1`, `rym_chart_picker_film_genres_v1`; setting
-  `filmCompatSource` (film|music|both, default film); cross links via DuckDuckGo `\` (I'm feeling ducky), no requests.
+  `filmCompatSource` (film|music|both, default film); cross links via DuckDuckGo, no requests
+  (see "RYMsearch via DuckDuckGo").
 - Film fixtures in `test/fixtures/` (film, film_genre, charts, find_similar_users, letterboxd) for the smoke test.
 
 ## Conventions
@@ -161,7 +162,9 @@ Captured from the real site except where marked unverified.
 
 ## RYMsearch via DuckDuckGo (1.7.2)
 
-- The Shortcut opens `duckduckgo.com/?q=…&rym_open=1` and `openFirstRelease` goes to the first release result.
+- The Shortcut opens `duckduckgo.com/?q=…&rym_open=1` and `openFirstRymResult` goes to the first release or film.
+- 1.7.3: the Letterboxd → RYM button uses the same flag. RYM → Letterboxd keeps DuckDuckGo's `\`, which does redirect
+  (checked in Chrome 2026-12-20).
 - Verified 2026-12-20: `curl` no longer resolves it (Google's `btnI` returns 200 "enablejs", `html.duckduckgo.com`
   returns 202 with a bot check). In Chrome, DuckDuckGo keeps `rym_open=1` and results are
   `article[data-testid="result"] a[data-testid="result-title-a"]` with the direct RYM href.

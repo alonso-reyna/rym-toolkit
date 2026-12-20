@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RYM Chart Picker+
 // @namespace    https://github.com/alonso-reyna/rym-chart-picker-plus
-// @version      1.7.2
+// @version      1.7.3
 // @homepageURL  https://github.com/alonso-reyna/rym-toolkit
 // @supportURL   https://github.com/alonso-reyna/rym-toolkit/issues
 // @updateURL    https://raw.githubusercontent.com/alonso-reyna/rym-toolkit/main/rym-toolkit.user.js
@@ -459,9 +459,12 @@ se|Northern Sami|Davvisámegiella|
   }
 
   function buildDuckyUrl(site, title, year, lucky = true) {
-    const parts = [`${lucky ? "\\" : ""}site:${site}`, cleanText(title)];
+    // DuckDuckGo's "\" still redirects to Letterboxd (checked 2026-12-20) but not to RYM (2026-11-23):
+    // towards RYM, this same script opens the first result (rym_open=1).
+    const toRym = lucky && site.startsWith("rateyourmusic.com/");
+    const parts = [`${lucky && !toRym ? "\\" : ""}site:${site}`, cleanText(title)];
     if (year != null && year !== "") parts.push(String(year));
-    return "https://duckduckgo.com/?q=" + encodeURIComponent(parts.filter(Boolean).join(" "));
+    return "https://duckduckgo.com/?q=" + encodeURIComponent(parts.filter(Boolean).join(" ")) + (toRym ? "&rym_open=1" : "");
   }
 
   function parseLetterboxdOgTitle(text) {
@@ -1506,19 +1509,20 @@ se|Northern Sami|Davvisámegiella|
     return { page: null };
   }
 
-  // ?rym_open=1 on a DuckDuckGo search (added by the RYMsearch Shortcut): open the first release found.
+  // ?rym_open=1 on a DuckDuckGo search (added by the RYMsearch Shortcut and the Letterboxd "RYM" button):
+  // open the first release or film found.
   function hasRymOpenParam(search) {
     return /(?:^|[?&])rym_open=1(?:&|$)/.test(String(search || ""));
   }
 
-  // A result can be a subpage (/reviews/1/, /credits/): keep /release/<type>/<artist>/<title>/.
-  function releaseUrlFromResult(href) {
-    const m = /^https:\/\/(?:www\.)?rateyourmusic\.com(\/release\/[^/?#]+\/[^/?#]+\/[^/?#]+)(?:[/?#]|$)/.exec(String(href || ""));
+  // A result can be a subpage (/reviews/1/, /credits/): keep /release/<type>/<artist>/<title>/ or /film/<slug>/.
+  function rymUrlFromResult(href) {
+    const m = /^https:\/\/(?:www\.)?rateyourmusic\.com(\/release\/[^/?#]+\/[^/?#]+\/[^/?#]+|\/film\/[^/?#]+)(?:[/?#]|$)/.exec(String(href || ""));
     return m ? `https://rateyourmusic.com${m[1]}/` : null;
   }
 
   const PURE_API = {
-    hasRymOpenParam, releaseUrlFromResult,
+    hasRymOpenParam, rymUrlFromResult,
     spotifyTargetFromUrl, spotifyTargetFromMediaLinks, findSpotifyTarget, parseReleaseDocTitle, buildSpotifySearchQuery,
     spotifyTargetUrl, spotifySearchUrl, hasSpotifyPlayParam, withoutSpotifyPlayParam, parseSpotifyPath,
     rymSlug, slugFromGenreHref, FILM_GENRE_SLUG_SEED, filmGenreNameFromHref, filmGenreSlug, resolveFilmGenreClickSlug, parseFilmGenreSlugs, mergeFilmGenreSlugs,
@@ -1636,25 +1640,25 @@ se|Northern Sami|Davvisámegiella|
   }
 
   // ---------------------------------------------------------------------------
-  // RYMsearch Shortcut: DuckDuckGo results -> first release (DuckDuckGo pages return here)
+  // DuckDuckGo results -> first RYM release or film (DuckDuckGo pages return here)
   // ---------------------------------------------------------------------------
 
   // Test-only branch: localhost /duckduckgo/ stands in for duckduckgo.com and stays on localhost.
   const isDuckDuckGo = location.hostname === "duckduckgo.com" || (isLocalFixture && location.pathname.startsWith("/duckduckgo/"));
   if (isDuckDuckGo) {
-    if (hasRymOpenParam(location.search)) openFirstRelease();
+    if (hasRymOpenParam(location.search)) openFirstRymResult();
     return;
   }
 
-  function openFirstRelease() {
+  function openFirstRymResult() {
     const startedAt = Date.now();
     const tick = () => {
-      // Results load after the page (markup checked 2026-12-20). No release within 10 s: leave the results on screen.
+      // Results load after the page (markup checked 2026-12-20). No RYM page within 10 s: leave the results on screen.
       const url = Array.from(document.querySelectorAll('article[data-testid="result"] a[data-testid="result-title-a"]'))
-        .map(a => releaseUrlFromResult(a.href)).find(Boolean);
+        .map(a => rymUrlFromResult(a.href)).find(Boolean);
       if (!url && Date.now() - startedAt < 10000) return;
       clearInterval(timer);
-      console.info("[RYM Toolkit] RYMsearch:", url || "no release in the results");
+      console.info("[RYM Toolkit] DuckDuckGo:", url || "no RYM release or film in the results");
       // replace(): Back must not return here and jump again.
       if (url) location.replace(isLocalFixture ? url.replace("https://rateyourmusic.com", location.origin) : url);
     };
